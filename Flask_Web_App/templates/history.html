@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Prescription History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Patient Prescription History</h1>
+
+    <form method="POST">
+        <label>Enter Patient ID:</label>
+
+        <input type="text"
+               name="patient_id"
+               placeholder="Enter Patient ID"
+               value="{{ patient_id or '' }}"
+               required>
+
+        <br><br>
+
+        <button type="submit">Search History</button>
+    </form>
+
+    {% if message %}
+        <h3>{{ message }}</h3>
+    {% endif %}
+
+    {% if records %}
+
+        <h2>Previous Prescriptions</h2>
+
+        {% for record in records %}
+
+            <div class="result">
+
+                <p><strong>Record ID:</strong> {{ record.id }}</p>
+
+                <p><strong>Patient ID:</strong> {{ record.patient_id }}</p>
+
+                <p><strong>Uploaded Image:</strong> {{ record.image_filename }}</p>
+
+                <p><strong>Recognized Text:</strong> {{ record.recognized_text }}</p>
+
+                <p><strong>Confidence Estimate:</strong> {{ record.confidence }}%</p>
+
+                <h3>Medicine Details:</h3>
+
+                {% for key, value in record.medicine_details.items() %}
+                    <p><strong>{{ key }}:</strong> {{ value }}</p>
+                {% endfor %}
+
+                <a href="{{ url_for('uploaded_file', filename=record.image_filename) }}"
+                   target="_blank">
+                    View Prescription Image
+                </a>
+
+            </div>
+
+            <hr>
+
+        {% endfor %}
+
+    {% endif %}
+
+    <p>
+        <a href="{{ url_for('home') }}">Back to Home</a>
+    </p>
+
+</div>
+
+</body>
+</html>

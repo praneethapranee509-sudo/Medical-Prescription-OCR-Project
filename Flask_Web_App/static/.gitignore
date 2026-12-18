@@ -1,0 +1,9 @@
+.venv311/
+Dataset_1_Kaggle/
+Dataset_2_RxHandBD/
+Dataset_3_Full_Prescriptions/
+__pycache__/
+*.pyc
+*.db
+uploads/
+models/

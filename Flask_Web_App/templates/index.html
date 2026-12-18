@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Prescription OCR</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Medical Prescription OCR System</h1>
+
+    <p>
+        <a href="{{ url_for('history') }}">
+            View Patient Prescription History
+        </a>
+    </p>
+
+    <h2>Handwritten Prescription Recognition</h2>
+
+    <p>
+        This system uses Artificial Intelligence and
+        Optical Character Recognition (OCR) to recognize
+        handwritten medical prescriptions.
+    </p>
+
+    <p>Upload your handwritten medical prescription images.</p>
+
+    <h3>System Features</h3>
+
+    <ul>
+        <li>Multiple Prescription Image Upload</li>
+        <li>AI-Based Text Recognition</li>
+        <li>Medicine Name Recognition</li>
+        <li>Prescription Image Preview</li>
+        <li>Patient-Wise Prescription History</li>
+    </ul>
+
+    <!-- Multiple Image Upload Form -->
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <label>Patient ID:</label>
+
+        <input type="text"
+               name="patient_id"
+               placeholder="Enter Patient ID"
+               value="{{ patient_id or '' }}"
+               required>
+
+        <label>Select Prescription Images:</label>
+
+        <input type="file"
+               name="prescription"
+               accept=".jpg,.jpeg,.png"
+               multiple
+               required>
+
+        <br><br>
+
+        <button type="submit">Upload Prescriptions</button>
+
+        <p>Supported formats: JPG, JPEG, PNG</p>
+
+        <p>Please upload clear handwritten prescription images.</p>
+
+    </form>
+
+    <!-- Upload Message -->
+
+    {% if message %}
+        <h3>{{ message }}</h3>
+    {% endif %}
+
+    <!-- Multiple OCR Results -->
+
+    {% if results %}
+
+        <h2>Prescription Recognition Results</h2>
+
+        {% for item in results %}
+
+            <hr>
+
+            {% if item.error %}
+
+                <h3>Image {{ loop.index }}</h3>
+
+                <p>{{ item.filename }}</p>
+
+                <p>{{ item.error }}</p>
+
+            {% else %}
+
+                <h3>Prescription Image {{ loop.index }}</h3>
+
+                <p>
+                    Uploaded File: {{ item.filename }}
+                </p>
+
+                <h3>Prescription Image Preview:</h3>
+
+                <img
+                    src="{{ url_for('uploaded_file', filename=item.filename) }}"
+                    width="400"
+                    alt="Uploaded Prescription"
+                >
+
+                <h3>OCR Recognition Result:</h3>
+
+                <div class="result">
+                    <p>{{ item.predicted_text }}</p>
+                </div>
+
+                {% if item.confidence is not none %}
+
+                    <p>
+                        Model Confidence Estimate:
+                        {{ item.confidence }}%
+                    </p>
+
+                {% endif %}
+
+                {% if item.medicine_details %}
+
+                    <h3>Extracted Medicine Details:</h3>
+
+                    <div class="result">
+
+                        {% for key, value in item.medicine_details.items() %}
+
+                            <p>
+                                <strong>{{ key }}:</strong>
+                                {{ value }}
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            {% endif %}
+
+        {% endfor %}
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>
